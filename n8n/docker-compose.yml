@@ -47,6 +47,7 @@ services:
       - N8N_ENABLE_EXECUTE_COMMAND=true
       - N8N_SECURE_COOKIE=false
       - NODE_ENV=production
+      - NODE_OPTIONS=--no-deprecation
       - TZ=${TZ}
       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
       - NODES_EXCLUDE=[]
