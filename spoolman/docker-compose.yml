@@ -23,7 +23,7 @@ services:
       - homepage.group=Automation
       - homepage.name=Spoolman
       - homepage.icon=spoolman.png
-      - homepage.href=http://${HOMEPAGE_HOST}:${SPOOLMAN_HOST_PORT}/
+      - homepage.href=http://media4.local:${SPOOLMAN_HOST_PORT}/
       - homepage.description=Filament-voorraad
     logging:
       driver: json-file

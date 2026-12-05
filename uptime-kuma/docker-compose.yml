@@ -23,7 +23,7 @@ services:
       - homepage.group=Beheer
       - homepage.name=Uptime Kuma
       - homepage.icon=uptime-kuma.png
-      - homepage.href=http://${UPTIME_KUMA_HOST}:${UPTIME_KUMA_PORT}/
+      - homepage.href=http://server1.local:${UPTIME_KUMA_PORT}/
       - homepage.description=Uptime monitoring
 volumes:
   # Vast volume met de bestaande database (12 MB). Zonder vaste naam zet Docker de

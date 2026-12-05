@@ -57,7 +57,7 @@ services:
       - homepage.group=Monitoring
       - homepage.name=Alertmanager
       - homepage.icon=alertmanager.png
-      - homepage.href=http://${HOMEPAGE_HOST}:9093/
+      - homepage.href=http://media4.local:9093/
       - homepage.description=Alerts
 
   node-exporter:

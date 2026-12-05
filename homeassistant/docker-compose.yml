@@ -23,7 +23,7 @@ services:
       - homepage.group=Smart Home
       - homepage.name=Home Assistant
       - homepage.icon=home-assistant.png
-      - homepage.href=http://${HA_HOST}:8123/
+      - homepage.href=http://server1.local:8123/
       - homepage.description=Smart home (server1)
     logging:
       driver: json-file

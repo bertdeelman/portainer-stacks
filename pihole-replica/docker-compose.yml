@@ -19,7 +19,7 @@ services:
       - homepage.group=Netwerk
       - homepage.name=Pi-hole replica
       - homepage.icon=pi-hole.png
-      - homepage.href=http://${PIHOLE_HOST}:${PIHOLE_WEB_PORT}/admin/
+      - homepage.href=http://server1.local:${PIHOLE_WEB_PORT}/admin/
       - homepage.description=Tweede DNS (server1)
     logging:
       driver: json-file

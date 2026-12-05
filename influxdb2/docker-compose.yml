@@ -34,7 +34,7 @@ services:
       - homepage.group=Monitoring
       - homepage.name=InfluxDB
       - homepage.icon=influxdb.png
-      - homepage.href=http://${HOMEPAGE_HOST}:${INFLUXDB2_HOST_PORT}/
+      - homepage.href=http://media4.local:${INFLUXDB2_HOST_PORT}/
       - homepage.description=Time series database
     logging:
       driver: json-file

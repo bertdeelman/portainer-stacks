@@ -116,7 +116,7 @@ services:
       - homepage.group=Media
       - homepage.name=Jackett
       - homepage.icon=jackett.png
-      - homepage.href=http://${HOMEPAGE_HOST}:9117/
+      - homepage.href=http://media4.local:9117/
       - homepage.description=Torrent indexers
       - com.centurylinklabs.watchtower.depends-on=gluetun
 
@@ -152,6 +152,6 @@ services:
       - homepage.group=Media
       - homepage.name=Readarr
       - homepage.icon=readarr.png
-      - homepage.href=http://${HOMEPAGE_HOST}:8787/
+      - homepage.href=http://media4.local:8787/
       - homepage.description=Boeken manager
       - com.centurylinklabs.watchtower.depends-on=gluetun

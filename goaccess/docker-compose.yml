@@ -39,7 +39,7 @@ services:
       - homepage.group=Netwerk
       - homepage.name=GoAccess
       - homepage.icon=goaccess.png
-      - homepage.href=http://${HOMEPAGE_HOST}:7880/
+      - homepage.href=http://media4.local:7880/
       - homepage.description=NPM logs
       - monocker.enable=true
 

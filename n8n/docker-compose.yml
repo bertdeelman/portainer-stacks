@@ -68,7 +68,7 @@ services:
       - homepage.group=Automation
       - homepage.name=n8n
       - homepage.icon=n8n.png
-      - homepage.href=http://${HOMEPAGE_HOST}:5678/
+      - homepage.href=http://media4.local:5678/
       - homepage.description=Workflows
     logging:
       driver: json-file

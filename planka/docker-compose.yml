@@ -23,7 +23,7 @@ services:
       - homepage.group=Automation
       - homepage.name=Planka
       - homepage.icon=planka.png
-      - homepage.href=http://${HOMEPAGE_HOST}:${PLANKA_HOST_PORT}/
+      - homepage.href=http://media4.local:${PLANKA_HOST_PORT}/
       - homepage.description=Kanban
     logging:
       driver: json-file

@@ -36,5 +36,5 @@ services:
       - homepage.group=Monitoring
       - homepage.name=Alloy
       - homepage.icon=alloy.png
-      - homepage.href=http://${HOMEPAGE_HOST}:12345/
+      - homepage.href=http://media4.local:12345/
       - homepage.description=Docker logging

@@ -39,6 +39,6 @@ services:
       - homepage.group=Netwerk
       - homepage.name=Authelia
       - homepage.icon=authelia.png
-      - homepage.href=http://${HOMEPAGE_HOST}:9091/
+      - homepage.href=http://media4.local:9091/
       - homepage.description=SSO and MFA
       - monocker.enable=true

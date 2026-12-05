@@ -59,7 +59,7 @@ services:
       - homepage.group=Automation
       - homepage.name=Evolution API
       - homepage.icon=whatsapp.png
-      - homepage.href=http://${HOMEPAGE_HOST}:${EVOLUTION_API_HOST_PORT}/manager
+      - homepage.href=http://media4.local:${EVOLUTION_API_HOST_PORT}/manager
       - homepage.description=WhatsApp API
 networks:
   deellan:

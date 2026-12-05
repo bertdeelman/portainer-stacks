@@ -29,7 +29,7 @@ services:
       - homepage.group=Automation
       - homepage.name=Part-DB
       - homepage.icon=part-db.png
-      - homepage.href=http://${HOMEPAGE_HOST}:${PARTDB_HOST_PORT}/
+      - homepage.href=http://media4.local:${PARTDB_HOST_PORT}/
       - homepage.description=Componenten-inventaris
     logging:
       driver: json-file
