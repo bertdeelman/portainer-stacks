@@ -3,6 +3,7 @@ services:
   geoipupdate:
     image: ghcr.io/maxmind/geoipupdate:${GEOIPUPDATE_TAG}
     container_name: geoipupdate
+    network_mode: deellan
     restart: unless-stopped
 
     environment:
