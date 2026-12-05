@@ -3,6 +3,7 @@ services:
   piper:
     image: rhasspy/wyoming-piper:${PIPER_TAG}
     container_name: piper
+    network_mode: deellan
     restart: unless-stopped
     command: --voice ${PIPER_VOICE}
     ports:

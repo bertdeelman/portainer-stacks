@@ -3,6 +3,7 @@ services:
   uptime-kuma:
     image: louislam/uptime-kuma:${UPTIME_KUMA_TAG}
     container_name: uptime-kuma
+    network_mode: deellan
     restart: always
     environment:
       - TZ=${TZ}

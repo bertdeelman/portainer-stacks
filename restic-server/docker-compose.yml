@@ -3,6 +3,7 @@ services:
   restic-server:
     image: restic/rest-server:${RESTSERVER_TAG}
     container_name: restic-server
+    network_mode: deellan
     restart: unless-stopped
     ports:
       - "${RESTSERVER_PORT}:8000"

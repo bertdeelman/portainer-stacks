@@ -3,6 +3,7 @@ services:
   pihole:
     image: pihole/pihole:${PIHOLE_TAG}
     container_name: pihole-replica
+    network_mode: deellan
     hostname: pihole-replica
     restart: unless-stopped
     ports:
