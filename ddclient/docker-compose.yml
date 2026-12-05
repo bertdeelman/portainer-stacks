@@ -1,0 +1,26 @@
+# media4: ddclient houdt partman.ddns.net (No-IP) bij met het publieke IP
+# deelman.net-subdomeinen zijn CNAME's naar partman.ddns.net
+# Config met No-IP-inlog staat alleen op media4: /volume2/docker/ddclient/ddclient.conf (niet in git)
+services:
+  ddclient:
+    image: lscr.io/linuxserver/ddclient:latest
+    container_name: ddclient
+    network_mode: deellan
+    restart: unless-stopped
+    environment:
+      - PUID=1035
+      - PGID=100
+      - TZ=Europe/Amsterdam
+    volumes:
+      - /volume2/docker/ddclient:/config
+    labels:
+      - homepage.group=Netwerk
+      - homepage.name=ddclient
+      - homepage.icon=ddclient.png
+      - homepage.description=No-IP updater (partman.ddns.net)
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: '3'
+        tag: '{{.Name}}'
