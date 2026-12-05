@@ -31,7 +31,7 @@ services:
       - homepage.group=Netwerk
       - homepage.name=Nginx Proxy Manager
       - homepage.icon=nginx-proxy-manager.png
-      - homepage.href=http://media4.local:681/
+      - homepage.href=http://192.168.1.45:81/
       - homepage.description=Reverse proxy
     logging:
       driver: json-file

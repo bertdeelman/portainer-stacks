@@ -26,7 +26,7 @@ services:
       - homepage.group=Netwerk
       - homepage.name=Pi-hole
       - homepage.icon=pi-hole.png
-      - homepage.href=http://media4.local:${FTLCONF_WEBSERVER_PORT}/admin/
+      - homepage.href=http://192.168.1.44:${FTLCONF_WEBSERVER_PORT}/admin/
       - homepage.description=DNS (media4)
     logging:
       driver: json-file
