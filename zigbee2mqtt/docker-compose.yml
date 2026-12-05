@@ -5,6 +5,7 @@ services:
   zigbee2mqtt:
     image: ghcr.io/koenkk/zigbee2mqtt:${Z2M_TAG}
     container_name: zigbee2mqtt
+    network_mode: deellan
     restart: unless-stopped
     ports:
       - "${Z2M_FRONTEND_PORT}:8080"
