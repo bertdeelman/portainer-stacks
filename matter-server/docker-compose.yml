@@ -1,0 +1,25 @@
+# server1: Matter Server voor de HA Matter-integratie (HA Container heeft geen apps)
+# HA verbindt via ws://localhost:5580/ws; host-netwerk is nodig voor mDNS/IPv6
+services:
+  matter-server:
+    image: ghcr.io/matter-js/python-matter-server:${MATTER_SERVER_TAG}
+    container_name: matter-server
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - ${MATTER_DATA_DIR}:/data
+    environment:
+      TZ: ${TZ}
+    labels:
+      - homepage.group=Smart Home
+      - homepage.name=Matter Server
+      - homepage.icon=matter.png
+      - homepage.description=Matter-controller voor HA
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "3"
+        tag: "{{.Name}}"
