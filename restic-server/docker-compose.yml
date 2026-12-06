@@ -23,3 +23,33 @@ services:
         max-size: "1m"
         max-file: "3"
         tag: "{{.Name}}"
+
+  # Wekelijkse opschoning: media4 mag zelf niets wissen (append-only), dus dat doet server1
+  restic-prune:
+    image: restic/restic:latest
+    container_name: restic-prune
+    network_mode: none
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo '30 3 * * 0 restic unlock && restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune > /proc/1/fd/1 2>&1' > /etc/crontabs/root
+        exec crond -f -l 8
+    volumes:
+      - ${RESTIC_DATA_DIR}/media4:/repo
+      - /srv/secrets/restic_media4_password:/run/secrets/restic_media4_password:ro
+    environment:
+      TZ: ${TZ}
+      RESTIC_REPOSITORY: /repo
+      RESTIC_PASSWORD_FILE: /run/secrets/restic_media4_password
+    labels:
+      - homepage.group=Services
+      - homepage.name=Restic prune
+      - homepage.icon=restic.png
+      - homepage.description=Wekelijkse opschoning back-ups (server1)
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "3"
+        tag: "{{.Name}}"
