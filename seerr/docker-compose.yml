@@ -1,0 +1,39 @@
+# media4: stack "seerr" (nieuw, verzoekportaal voor Jellyfin/Sonarr/Radarr)
+services:
+  seerr:
+    image: ghcr.io/seerr-team/seerr:${SEERR_TAG}
+    container_name: seerr
+    restart: unless-stopped
+
+    networks:
+      - deellan
+
+    ports:
+      - "${SEERR_HOST_PORT_5055}:5055"
+
+    environment:
+      - TZ=${TZ}
+      - LOG_LEVEL=${SEERR_LOG_LEVEL}
+
+    volumes:
+      - ${DOCKER_DIR}/seerr/config:/app/config
+
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: '3'
+        tag: '{{.Name}}'
+
+    labels:
+      - homepage.group=Media
+      - homepage.name=Seerr
+      - homepage.icon=overseerr.png
+      - homepage.href=${SEERR_HOMEPAGE_HREF}
+      - homepage.description=Verzoeken voor films en series
+
+networks:
+  deellan:
+    external: true
+
+    name: ${DOCKER_NETWORK}

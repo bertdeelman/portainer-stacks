@@ -1,0 +1,54 @@
+# media4: stack "bazarr" (nieuw, ondertitels-manager voor Sonarr/Radarr)
+services:
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:${BAZARR_TAG}
+    container_name: bazarr
+    restart: unless-stopped
+
+    networks:
+      - deellan
+
+    ports:
+      - "${BAZARR_HOST_PORT_6767}:6767"
+
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+
+    volumes:
+      - ${DOCKER_DIR}/bazarr/config:/config
+      - films:/movies
+      - series:/tv
+
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: '3'
+        tag: '{{.Name}}'
+
+    labels:
+      - homepage.group=Media
+      - homepage.name=Bazarr
+      - homepage.icon=bazarr.png
+      - homepage.href=${BAZARR_HOMEPAGE_HREF}
+      - homepage.description=Ondertitels
+
+networks:
+  deellan:
+    external: true
+
+    name: ${DOCKER_NETWORK}
+volumes:
+  # Bazarr schrijft ondertitelbestanden naast de mediabestanden, dus rw (niet ro zoals Jellyfin)
+  films:
+    driver_opts:
+      type: nfs
+      o: "addr=${NFS_HOST},nfsvers=4,rw"
+      device: ":${NFS_FILMS_PATH}"
+  series:
+    driver_opts:
+      type: nfs
+      o: "addr=${NFS_HOST},nfsvers=4,rw"
+      device: ":${NFS_SERIES_PATH}"
