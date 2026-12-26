@@ -13,7 +13,7 @@ services:
 
     ports:
       - "${ALLOY_HOST_PORT}:12345"
-      - "514:514/udp"
+      - "${ALLOY_SYSLOG_PORT}:514/udp"
 
     volumes:
       - ${DOCKER_DIR}/alloy/config.alloy:/etc/alloy/config.alloy:ro
