@@ -23,8 +23,8 @@ services:
     volumes:
       - ${DOCKER_DIR}/jellyfin/config:/config
       - ${DOCKER_DIR}/jellyfin/cache:/cache
-      - films:/media/movies:ro
-      - series:/media/tvshows:ro
+      - films:/media/movies
+      - series:/media/tvshows
       - ${MUSIC_DIR}:/media/music:ro     # muziek op media4; verwijder deze regel als je geen muziek meer hebt
 
     devices:
@@ -48,10 +48,10 @@ volumes:
   films:
     driver_opts:
       type: nfs
-      o: "addr=${NFS_HOST},nfsvers=4,ro"
+      o: "addr=${NFS_HOST},nfsvers=4,rw"
       device: ":/volume1/video/films"
   series:
     driver_opts:
       type: nfs
-      o: "addr=${NFS_HOST},nfsvers=4,ro"
+      o: "addr=${NFS_HOST},nfsvers=4,rw"
       device: ":/volume1/video/series"
