@@ -39,12 +39,14 @@ s=[x for x in json.load(sys.stdin) if x['Name']=='$STACK' and x['EndpointId']==2
 for e in s.get('Env') or []:
     v=e['value']
     if e['name']=='DOCKER_DIR': v='/volume1/docker'
-    if e['name']=='HOMEPAGE_HOST': v='$S2_IP'
+    v=v.replace('192.168.1.66','$S2_IP').replace('media4.local','$S2_IP')
     print(e['name']+'='+v)" > "$ENV_FILE"
 cat "$ENV_FILE"
 
-PUID="$(grep '^PUID=' "$ENV_FILE" | cut -d= -f2-)"
-PGID="$(grep '^PGID=' "$ENV_FILE" | cut -d= -f2-)"
+PUID="$(grep '^PUID=' "$ENV_FILE" | cut -d= -f2- || true)"
+PGID="$(grep '^PGID=' "$ENV_FILE" | cut -d= -f2- || true)"
+PUID="${PUID:-1000}"
+PGID="${PGID:-1000}"
 
 echo "[2/6] stack stoppen op media4"
 curl -s -X POST -H "X-API-Key: $TOKEN" "$M4/api/stacks/$SID/stop?endpointId=2" -o /dev/null -w "HTTP %{http_code}\n"
