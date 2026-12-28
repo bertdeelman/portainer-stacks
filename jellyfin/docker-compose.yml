@@ -25,7 +25,7 @@ services:
       - ${DOCKER_DIR}/jellyfin/cache:/cache
       - films:/media/movies:ro
       - series:/media/tvshows:ro
-      - ${MUSIC_DIR}:/media/music:ro     # muziek op media4; verwijder deze regel als je geen muziek meer hebt
+      - music:/media/music:ro     # muziek op media4; verwijder deze regel als je geen muziek meer hebt
 
     devices:
       - /dev/dri:/dev/dri   # Intel QSV / VAAPI (Synology met Intel CPU)
@@ -45,6 +45,12 @@ networks:
 
     name: ${DOCKER_NETWORK}
 volumes:
+  music:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=192.168.1.66,rw,nfsvers=4
+      device: ":/volume2/music"
   films:
     driver_opts:
       type: nfs

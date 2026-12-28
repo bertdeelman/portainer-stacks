@@ -17,7 +17,7 @@ services:
     hostname: calibre-web
     volumes:
       - ${DOCKER_DIR}/calibreweb:/config
-      - ${BOEKENCALIBRE_DIR}:/books
+      - boekencalibre:/books
       - /etc/localtime:/etc/localtime:ro
     environment:
       - TZ=${TZ}
@@ -39,3 +39,11 @@ services:
       - homepage.href=http://media4.local:8083/
       - homepage.description=E-boekenbibliotheek
       - monocker.enable=true
+
+volumes:
+  boekencalibre:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=192.168.1.66,rw,nfsvers=4
+      device: ":/volume2/BoekenCalibre"
