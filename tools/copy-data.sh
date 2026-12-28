@@ -22,16 +22,16 @@ DEST="/volume1/docker/$STACK"
 SSH_KEY="$HOME/.ssh/id_ed25519"
 SSH_OPTIONS=(-p 22 -i "$SSH_KEY" -o BatchMode=yes)
 
-# Vaste lokale map, zodat een tweede ronde alleen het verschil kopieert.
+# Vaste lokale map; elke ronde overschrijft de vorige kopie.
 LOCAL_ROOT="$HOME/stack-migratie"
 LOCAL_TMP="$LOCAL_ROOT/$STACK"
 mkdir -p "$LOCAL_TMP"
 
 echo "[1/3] media4 -> MacBert: $STACK"
-# sudo rsync: root-eigendom (bijv. authelia-secrets, alloy-logs) moet leesbaar zijn.
-rsync -a --rsync-path="sudo rsync" -e "ssh -p 22 -i \"$SSH_KEY\" -o BatchMode=yes" \
-    "$SOURCE:/volume2/docker/$STACK/" \
-    "$LOCAL_TMP/"
+# Root-eigendom (authelia-secrets, alloy-logs) moet leesbaar zijn: sudo tar op media4.
+ssh -p 22 -i "$SSH_KEY" -o BatchMode=yes "$SOURCE" \
+    "sudo tar -C /volume2/docker/$STACK -cf - ." |
+    tar -xf - -C "$LOCAL_TMP"
 
 echo "[2/3] MacBert -> server2: $STACK"
 REMOTE_TMP="$(ssh "${SSH_OPTIONS[@]}" "$TARGET" \
