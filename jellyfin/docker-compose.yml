@@ -49,15 +49,15 @@ volumes:
     driver: local
     driver_opts:
       type: nfs
-      o: addr=192.168.1.66,rw,nfsvers=4
+      o: "addr=${NFS_HOST},rw,nfsvers=4"
       device: ":/volume2/music"
   films:
     driver_opts:
       type: nfs
       o: "addr=${NFS_HOST},nfsvers=4,ro"
-      device: ":/volume1/video/films"
+      device: ":${NFS_FILMS_PATH}"
   series:
     driver_opts:
       type: nfs
       o: "addr=${NFS_HOST},nfsvers=4,ro"
-      device: ":/volume1/video/series"
+      device: ":${NFS_SERIES_PATH}"
