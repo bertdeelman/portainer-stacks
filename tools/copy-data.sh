@@ -29,9 +29,10 @@ mkdir -p "$LOCAL_TMP"
 
 echo "[1/3] media4 -> MacBert: $STACK"
 # Root-eigendom (authelia-secrets, alloy-logs) moet leesbaar zijn: sudo tar op media4.
+chmod -R u+w "$LOCAL_TMP" 2>/dev/null || true
 ssh -p 22 -i "$SSH_KEY" -o BatchMode=yes "$SOURCE" \
     "sudo tar -C /volume2/docker/$STACK -cf - ." |
-    tar -xf - -C "$LOCAL_TMP"
+    tar --no-same-permissions -xf - -C "$LOCAL_TMP"
 
 echo "[2/3] MacBert -> server2: $STACK"
 REMOTE_TMP="$(ssh "${SSH_OPTIONS[@]}" "$TARGET" \
