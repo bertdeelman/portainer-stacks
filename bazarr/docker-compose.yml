@@ -41,14 +41,15 @@ networks:
 
     name: ${DOCKER_NETWORK}
 volumes:
-  # Bazarr schrijft ondertitelbestanden naast de mediabestanden, dus rw (niet ro zoals Jellyfin)
   films:
+    driver: local
     driver_opts:
-      type: nfs
-      o: "addr=${NFS_HOST},nfsvers=4,rw"
-      device: ":${NFS_FILMS_PATH}"
+      type: "${MEDIA_MOUNT_TYPE}"
+      o: "${MEDIA_MOUNT_OPTS}"
+      device: "${FILMS_DEVICE}"
   series:
+    driver: local
     driver_opts:
-      type: nfs
-      o: "addr=${NFS_HOST},nfsvers=4,rw"
-      device: ":${NFS_SERIES_PATH}"
+      type: "${MEDIA_MOUNT_TYPE}"
+      o: "${MEDIA_MOUNT_OPTS}"
+      device: "${SERIES_DEVICE}"

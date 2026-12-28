@@ -48,16 +48,18 @@ volumes:
   music:
     driver: local
     driver_opts:
-      type: nfs
-      o: "addr=${NFS_HOST},rw,nfsvers=4"
-      device: ":/volume2/music"
+      type: "${MEDIA_MOUNT_TYPE}"
+      o: "${MEDIA_MOUNT_OPTS}"
+      device: "${MUSIC_DEVICE}"
   films:
+    driver: local
     driver_opts:
-      type: nfs
-      o: "addr=${NFS_HOST},nfsvers=4,ro"
-      device: ":${NFS_FILMS_PATH}"
+      type: "${MEDIA_MOUNT_TYPE}"
+      o: "${MEDIA_MOUNT_OPTS}"
+      device: "${FILMS_DEVICE}"
   series:
+    driver: local
     driver_opts:
-      type: nfs
-      o: "addr=${NFS_HOST},nfsvers=4,ro"
-      device: ":${NFS_SERIES_PATH}"
+      type: "${MEDIA_MOUNT_TYPE}"
+      o: "${MEDIA_MOUNT_OPTS}"
+      device: "${SERIES_DEVICE}"
