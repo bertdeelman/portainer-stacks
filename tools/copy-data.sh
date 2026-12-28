@@ -28,8 +28,7 @@ LOCAL_TMP="$LOCAL_ROOT/$STACK"
 mkdir -p "$LOCAL_TMP"
 
 echo "[1/3] media4 -> MacBert: $STACK"
-# --rsync-path="sudo rsync": root-eigendom (bijv. alloy) moet leesbaar zijn.
-rsync -a --rsync-path="sudo rsync" -e "ssh -p 22 -i \"$SSH_KEY\" -o BatchMode=yes" \
+rsync -a -e "ssh -p 22 -i \"$SSH_KEY\" -o BatchMode=yes" \
     "$SOURCE:/volume2/docker/$STACK/" \
     "$LOCAL_TMP/"
 
