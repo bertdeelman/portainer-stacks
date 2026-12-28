@@ -14,9 +14,9 @@ services:
 
     labels:
       - homepage.group=Services
-      - homepage.name=Docker Proxy server1
+      - homepage.name=${DOCKERPROXY_LABEL}
       - homepage.icon=docker.png
-      - homepage.description=Docker socket proxy (server1)
+      - homepage.description=Docker socket proxy
     logging:
       driver: json-file
       options:
