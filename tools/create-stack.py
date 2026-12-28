@@ -52,7 +52,8 @@ values = dict(a.split('=', 1) for a in sys.argv[2:])
 
 stacks = api('GET', '/api/stacks')
 if any(s['Name'] == name and s.get('EndpointId') == endpoint for s in stacks):
-    sys.exit(f'[{name}@{endpoint}] bestaat al op dit endpoint, overgeslagen')
+    print(f'[{name}@{endpoint}] bestaat al op dit endpoint, overgeslagen')
+    sys.exit(0)
 
 example = os.path.join(REPO_DIR, name, '.env.example')
 compose = os.path.join(name, 'docker-compose.yml')
