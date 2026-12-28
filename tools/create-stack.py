@@ -21,6 +21,9 @@ Werking:
 import json, os, sys, urllib.request, urllib.error
 
 URL = os.environ.get('PORTAINER_URL', 'http://localhost:9000').rstrip('/')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import load_secrets
+load_secrets.load(URL)
 TOKEN = os.environ.get('PORTAINER_TOKEN') or sys.exit('PORTAINER_TOKEN ontbreekt')
 GIT_TOKEN = os.environ.get('GIT_TOKEN') or sys.exit('GIT_TOKEN ontbreekt')
 GIT_USERNAME = os.environ.get('GIT_USERNAME', 'bertdeelman')
