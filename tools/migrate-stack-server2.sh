@@ -14,7 +14,8 @@
 set -euo pipefail
 
 STACK="${1:?gebruik: migrate-stack-server2.sh <stacknaam> [--delete-source]}"
-DELETE="${2:-}"
+DELETE=""; NEWDATA=""
+for a in "${@:2}"; do case "$a" in --delete-source) DELETE=1;; --nieuwe-data) NEWDATA=1;; esac; done
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 SECRETS="$REPO/secrets.env"
 M4="http://media4.local:9000"
@@ -47,13 +48,13 @@ PGID="$(grep '^PGID=' "$ENV_FILE" | cut -d= -f2- || true)"
 PUID="${PUID:-1000}"
 PGID="${PGID:-1000}"
 
-has_data() { ssh -o BatchMode=yes admin-bert@media4.local "test -d /volume2/docker/$STACK"; }
+has_data() { [ -z "$NEWDATA" ] && ssh -o BatchMode=yes admin-bert@media4.local "test -d /volume2/docker/$STACK"; }
 
 echo "[2/7] kopie-ronde 1 (stack draait nog)"
 if has_data; then "$REPO/tools/copy-data.sh" "$STACK" "$PUID:$PGID"; else echo "Geen datamap, overgeslagen."; fi
 
 echo "[3/7] stack stoppen op media4"
-curl -s -X POST -H "X-API-Key: $TOKEN" "$M4/api/stacks/$SID/stop?endpointId=2" -o /dev/null -w "HTTP %{http_code}\n"
+if [ -z "$NEWDATA" ]; then curl -s -X POST -H "X-API-Key: $TOKEN" "$M4/api/stacks/$SID/stop?endpointId=2" -o /dev/null -w "HTTP %{http_code}\n"; else echo "nieuwe data: media4-stack blijft draaien"; fi
 
 echo "[4/7] kopie-ronde 2 (verschil)"
 if has_data; then "$REPO/tools/copy-data.sh" "$STACK" "$PUID:$PGID"; fi
@@ -66,7 +67,7 @@ mapfile -t VARS < "$ENV_FILE"
 echo "[6/7] containers controleren op server2"
 ssh -t admin-bert@$S2_IP "sudo env PATH=\$PATH:/usr/local/bin:/var/packages/ContainerManager/target/usr/bin docker ps -a --filter label=com.docker.compose.project=$STACK --format '{{.Names}} {{.Status}} {{.Ports}}'"
 
-if [ "$DELETE" = "--delete-source" ]; then
+if [ -n "$DELETE" ]; then
     echo "[7/7] media4-stack verwijderen"
     curl -s -X DELETE -H "X-API-Key: $TOKEN" "$M4/api/stacks/$SID?endpointId=2" -o /dev/null -w "HTTP %{http_code}\n"
 else
