@@ -3,7 +3,7 @@
 # Gebruik: tools/migrate-npm-server2.sh
 #
 # Werking:
-#  1. bevestiging vragen (media4-NPM stopt daarna)
+#  1. (geen bevestiging: homelab, media4-NPM wordt gestopt)
 #  2. controleren: parent ovs_bond0 bestaat op server2 en niets hangt aan ag_network
 #  3. media4-NPM stoppen en verse back-up maken (data, certificaten, production.json)
 #  4. back-up naar server2 kopieren en ag_network als macvlan zetten (een sudo-prompt)
@@ -38,9 +38,6 @@ sid_of() { # $1 = api-functie, $2 = endpoint
   $1 /api/stacks | python3 -c "import json,sys; s=[x for x in json.load(sys.stdin) if x['Name']=='$STACK' and x['EndpointId']==$2]; print(s[0]['Id'] if s else '')"
 }
 
-echo "Let op: de NPM op media4 wordt gestopt. Daarna ligt de proxy stil tot de stack op server2 draait (enkele minuten)."
-read -r -p "Typ ja om door te gaan: " ANS
-[ "$ANS" = "ja" ] || { echo "Afgebroken."; exit 1; }
 
 echo "[1/6] controleren op server2"
 ssh "admin-bert@$S2_IP" "test -e /sys/class/net/$PARENT" || { echo "Parent $PARENT bestaat niet op server2. Afgebroken."; exit 1; }
