@@ -25,6 +25,7 @@ services:
     networks:
       ag_network:
         ipv4_address: ${NGINX_PROXY_MANAGER_IP}
+      deellan: {}
     labels:
       - homepage.group=Netwerk
       - homepage.name=Nginx Proxy Manager
