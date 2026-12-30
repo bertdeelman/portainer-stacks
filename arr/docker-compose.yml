@@ -120,6 +120,7 @@ services:
       - homepage.description=Torrent indexers
       - com.centurylinklabs.watchtower.depends-on=gluetun
 
+volumes:
   downloads:
     driver: local
     driver_opts:
