@@ -23,8 +23,8 @@ services:
     volumes:
       - ${DOCKER_DIR}/jellyfin/config:/config
       - ${DOCKER_DIR}/jellyfin/cache:/cache
-      - films:/media/movies:ro
-      - series:/media/tvshows:ro
+      - films:/media/movies
+      - series:/media/tvshows
       - music:/media/music:ro     # muziek op media4; verwijder deze regel als je geen muziek meer hebt
 
     devices:
