@@ -56,7 +56,10 @@ curl -s -f -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/archiv
 (cd "$BK" && tar -xf npm-production.tar && mv -f production.json npm-production.json && rm -f npm-production.tar)
 
 echo "[3/6] back-up naar server2 en netwerk klaarzetten (sudo-prompt)"
-scp -q "$BK/npm-data.tar" "$BK/npm-letsencrypt.tar" "$BK/npm-production.json" "$REPO/tools/npm-server2-setup.sh" "admin-bert@$S2_IP:/tmp/"
+cat "$BK/npm-data.tar" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-data.tar'
+cat "$BK/npm-letsencrypt.tar" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-letsencrypt.tar'
+cat "$BK/npm-production.json" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-production.json'
+cat "$REPO/tools/npm-server2-setup.sh" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-server2-setup.sh'
 ssh -t "admin-bert@$S2_IP" "sudo sh /tmp/npm-server2-setup.sh"
 
 echo "[4/6] NPM-stack aanmaken op server2"
