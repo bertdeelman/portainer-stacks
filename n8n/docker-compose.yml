@@ -55,11 +55,11 @@ services:
     volumes:
       - ${DOCKER_DIR}/n8n/data:/home/node/.n8n
       - ${DOCKER_DIR}/n8n/files:/home/node/.n8n-files
-      - ${PROJECTS_DIR}:/projects
+      - n8n-projects:/projects
       - /var/run/docker.sock:/var/run/docker.sock
-      - ${DOWNLOADS_DIR}/complete/temp:/data/bron:ro
-      - ${BOEKENSPOT_DIR}:/data/doel
-      - ${BOEKENCALIBRE_DIR}:/data/calibre:ro
+      - n8n-downloads:/data/bron:ro
+      - n8n-boekenspot:/data/doel
+      - n8n-boekencalibre:/data/calibre:ro
       - ${SECRETS_DIR}/db_postgresdb_password:/run/secrets/db_postgresdb_password:ro
       - ${SECRETS_DIR}/n8n_basic_auth_password:/run/secrets/n8n_basic_auth_password:ro
     group_add:
@@ -102,3 +102,29 @@ services:
         max-size: 1m
         max-file: '3'
         tag: '{{.Name}}'
+
+volumes:
+  n8n-projects:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=192.168.1.66,rw,nfsvers=4
+      device: ":/volume2/projects"
+  n8n-downloads:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=192.168.1.66,ro,nfsvers=4
+      device: ":/volume2/downloads/complete/temp"
+  n8n-boekenspot:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=192.168.1.66,rw,nfsvers=4
+      device: ":/volume2/BoekenSpot"
+  n8n-boekencalibre:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=192.168.1.66,ro,nfsvers=4
+      device: ":/volume2/BoekenCalibre"
