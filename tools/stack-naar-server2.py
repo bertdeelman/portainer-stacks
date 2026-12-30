@@ -33,6 +33,7 @@ def api(base, tok_, method, path, body=None):
         return e.code, e.read().decode()[:300]
 
 def translate(v):
+    v = v.replace("/volume2/@secrets", "/volume1/docker/secrets")
     return v.replace("192.168.1.66", "192.168.1.77").replace("media4.local", "192.168.1.77")
 
 def stack_on(base, tok_, name, ep):
