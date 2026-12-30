@@ -53,7 +53,7 @@ echo "[1/6] controleren op server2"
 ssh "admin-bert@$S2_IP" "test -e /sys/class/net/$PARENT" || { echo "Parent $PARENT bestaat niet op server2. Afgebroken."; exit 1; }
 ATT="$(api2 /api/endpoints/3/docker/networks/ag_network | python3 -c "import json,sys; d=json.load(sys.stdin); print(','.join(v.get('Name','') for v in (d.get('Containers') or {}).values()))" 2>/dev/null || true)"
 if [ -n "$ATT" ]; then echo "ag_network op server2 wordt nog gebruikt door: $ATT. Afgebroken."; exit 1; fi
-if [ -n "$(sid_of api2 3)" ]; then echo "Stack $STACK bestaat al op server2. Afgebroken."; exit 1; fi
+EXIST2="$(sid_of api2 3)"
 
 echo "[2/6] media4-NPM stoppen en verse back-up maken"
 SID4="$(sid_of api4 2)"
@@ -63,18 +63,20 @@ CODE="$(curl -s -X POST -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containe
 curl -s -f -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/archive?path=/data" -o "$BK/npm-data.tar"
 curl -s -f -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/archive?path=/etc/letsencrypt" -o "$BK/npm-letsencrypt.tar"
 curl -s -f -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/archive?path=/app/config/production.json" -o "$BK/npm-production.tar"
+curl -s -f -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/geoipupdate/archive?path=/usr/share/GeoIP" -o "$BK/npm-geoip.tar"
 (cd "$BK" && tar -xf npm-production.tar && mv -f production.json npm-production.json && rm -f npm-production.tar)
 
 echo "[3/6] back-up naar server2 en netwerk klaarzetten (sudo-prompt)"
 cat "$BK/npm-data.tar" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-data.tar'
 cat "$BK/npm-letsencrypt.tar" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-letsencrypt.tar'
 cat "$BK/npm-production.json" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-production.json'
+cat "$BK/npm-geoip.tar" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-geoip.tar'
 cat "$REPO/tools/npm-server2-setup.sh" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-server2-setup.sh'
 ssh -t "admin-bert@$S2_IP" "sudo sh /tmp/npm-server2-setup.sh"
 
 MOVED=1
-echo "[4/6] NPM-stack aanmaken op server2"
-python3 - "$T2" "$GT" "$BRANCH" "$DEELLAN_IP_S2" "$NPM_IP" <<'PY'
+echo "[4/6] NPM-stack aanmaken op server2 (als die nog niet bestaat)"
+[ -n "$EXIST2" ] || python3 - "$T2" "$GT" "$BRANCH" "$DEELLAN_IP_S2" "$NPM_IP" <<'PY'
 import json,sys,urllib.request,ssl,os
 t2,gt,branch,deellan_ip,npm_ip=sys.argv[1:6]
 ctx=ssl.create_default_context(cafile=os.path.expanduser('~/portainer-server2.pem'))
@@ -95,8 +97,10 @@ except urllib.error.HTTPError as e:
     sys.exit("API-fout %s: %s"%(e.code,e.read().decode()[:400]))
 PY
 
+curl -s -o /dev/null -w "server2 container start HTTP %{http_code}\n" -X POST --cacert "$CA" -H "X-API-Key: $T2" "$S2/api/endpoints/3/docker/containers/$CN/start"
+
 echo "[5/6] wachten en controleren"
-sleep 30
+sleep 45
 C1="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "http://$NPM_IP:81/" || true)"
 C2="$(curl -sk -o /dev/null -w '%{http_code}' --max-time 20 --resolve "auth.deelman.net:443:$NPM_IP" https://auth.deelman.net/ || true)"
 echo "admin-pagina http://$NPM_IP:81 -> $C1"

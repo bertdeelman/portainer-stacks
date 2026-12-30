@@ -8,6 +8,8 @@ mkdir -p "$D" /volume1/docker/maxmind
 tar -xf /tmp/npm-data.tar -C "$D"
 tar -xf /tmp/npm-letsencrypt.tar -C "$D"
 cp /tmp/npm-production.json "$D/config.json"
+mkdir -p /volume1/docker/maxmind
+tar -xf /tmp/npm-geoip.tar -C /volume1/docker/maxmind --strip-components=1
 mkdir -p "$D/data/nginx/snippets"
 if docker network inspect ag_network >/dev/null 2>&1; then
   if [ "$(docker network inspect -f '{{.Driver}}' ag_network)" != "macvlan" ]; then
