@@ -39,6 +39,16 @@ sid_of() { # $1 = api-functie, $2 = endpoint
 }
 
 
+# Bij een fout voor de stack op server2 draait: media4-NPM weer starten, zodat de proxy niet stil blijft.
+MOVED=0
+herstel() {
+  if [ "$MOVED" = "0" ]; then
+    echo "FOUT: media4-NPM wordt weer gestart"
+    curl -s -X POST -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/start" -o /dev/null -w "media4 start: HTTP %{http_code}\n" || true
+  fi
+}
+trap herstel ERR
+
 echo "[1/6] controleren op server2"
 ssh "admin-bert@$S2_IP" "test -e /sys/class/net/$PARENT" || { echo "Parent $PARENT bestaat niet op server2. Afgebroken."; exit 1; }
 ATT="$(api2 /api/endpoints/3/docker/networks/ag_network | python3 -c "import json,sys; d=json.load(sys.stdin); print(','.join(v.get('Name','') for v in (d.get('Containers') or {}).values()))" 2>/dev/null || true)"
@@ -62,6 +72,7 @@ cat "$BK/npm-production.json" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-producti
 cat "$REPO/tools/npm-server2-setup.sh" | ssh "admin-bert@$S2_IP" 'cat > /tmp/npm-server2-setup.sh'
 ssh -t "admin-bert@$S2_IP" "sudo sh /tmp/npm-server2-setup.sh"
 
+MOVED=1
 echo "[4/6] NPM-stack aanmaken op server2"
 python3 - "$T2" "$GT" "$BRANCH" "$DEELLAN_IP_S2" "$NPM_IP" <<'PY'
 import json,sys,urllib.request,ssl,os
