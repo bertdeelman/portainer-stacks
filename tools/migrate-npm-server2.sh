@@ -14,7 +14,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 SECRETS="$REPO/secrets.env"
 BRANCH="migratie-ddclient-env"
-PARENT="ovs_bond0"
+PARENT="bond0"
 S2_IP="192.168.1.77"
 NPM_IP="192.168.1.45"
 DEELLAN_IP_S2="172.19.0.100"

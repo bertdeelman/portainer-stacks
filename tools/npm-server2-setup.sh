@@ -15,6 +15,6 @@ if docker network inspect ag_network >/dev/null 2>&1; then
   fi
 fi
 if ! docker network inspect ag_network >/dev/null 2>&1; then
-  docker network create -d macvlan --subnet=192.168.1.0/24 --gateway=192.168.1.1 -o parent=ovs_bond0 ag_network
+  docker network create -d macvlan --subnet=192.168.1.0/24 --gateway=192.168.1.1 -o parent=bond0 ag_network
 fi
 echo "server2: NPM-data en ag_network klaar"
