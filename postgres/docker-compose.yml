@@ -30,30 +30,3 @@ services:
         max-size: 1m
         max-file: '3'
         tag: '{{.Name}}'
-  postgres-exporter:
-    image: prometheuscommunity/postgres-exporter:${POSTGRES_EXPORTER_TAG}
-    container_name: postgres-exporter
-    network_mode: ${DOCKER_NETWORK}
-    restart: unless-stopped
-    volumes:
-      - ${SECRETS_DIR}/postgres_password:/run/secrets/postgres_password:ro
-    environment:
-      - DATA_SOURCE_URI=${DATA_SOURCE_URI}
-      - DATA_SOURCE_USER=${DATA_SOURCE_USER}
-      - DATA_SOURCE_PASS_FILE=/run/secrets/postgres_password
-      - TZ=${TZ}
-    ports:
-      - "${POSTGRES_EXPORTER_HOST_PORT}:9187"
-    depends_on:
-      - postgres
-    labels:
-      - homepage.group=Services
-      - homepage.name=Postgres exporter
-      - homepage.icon=prometheus.png
-      - homepage.description=Postgres-metrics
-    logging:
-      driver: json-file
-      options:
-        max-size: 1m
-        max-file: '3'
-        tag: '{{.Name}}'
