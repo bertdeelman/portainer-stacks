@@ -5,7 +5,7 @@
 # Werking:
 #  1. (geen bevestiging: homelab, media4-NPM wordt gestopt)
 #  2. controleren: parent ovs_bond0 bestaat op server2 en niets hangt aan ag_network
-#  3. media4-NPM stoppen en verse back-up maken (data, certificaten, production.json)
+#  3. media4-NPM container stoppen (niet de stack, die verwijdert containers) en verse back-up maken (data, certificaten, production.json)
 #  4. back-up naar server2 kopieren en ag_network als macvlan zetten (een sudo-prompt)
 #  5. NPM-stack aanmaken en starten op server2 (endpoint 3, branch migratie-ddclient-env)
 #  6. controleren via het LAN-IP; bij fout: server2 stoppen en media4-NPM weer starten
@@ -48,8 +48,8 @@ if [ -n "$(sid_of api2 3)" ]; then echo "Stack $STACK bestaat al op server2. Afg
 echo "[2/6] media4-NPM stoppen en verse back-up maken"
 SID4="$(sid_of api4 2)"
 [ -n "$SID4" ] || { echo "Stack $STACK niet gevonden op media4."; exit 1; }
-CODE="$(curl -s -X POST -H "X-API-Key: $T4" "$M4/api/stacks/$SID4/stop?endpointId=2" -o /dev/null -w "%{http_code}")"
-[ "$CODE" = "200" ] || { echo "Stoppen op media4 mislukt (HTTP $CODE). Afgebroken."; exit 1; }
+CODE="$(curl -s -X POST -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/stop" -o /dev/null -w "%{http_code}")"
+[ "$CODE" = "204" ] || [ "$CODE" = "304" ] || [ "$CODE" = "200" ] || { echo "Container stoppen op media4 mislukt (HTTP $CODE). Afgebroken."; exit 1; }
 curl -s -f -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/archive?path=/data" -o "$BK/npm-data.tar"
 curl -s -f -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/archive?path=/etc/letsencrypt" -o "$BK/npm-letsencrypt.tar"
 curl -s -f -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/archive?path=/app/config/production.json" -o "$BK/npm-production.tar"
@@ -91,9 +91,8 @@ case "$C1:$C2" in
   200:200|200:302|200:401) echo "[6/6] OK: NPM draait op server2" ;;
   *)
     echo "[6/6] FOUT: terugzetten naar media4"
-    SID2="$(sid_of api2 3)"
-    [ -n "$SID2" ] && curl -s -X POST --cacert "$CA" -H "X-API-Key: $T2" "$S2/api/stacks/$SID2/stop?endpointId=3" -o /dev/null
-    curl -s -X POST -H "X-API-Key: $T4" "$M4/api/stacks/$SID4/start?endpointId=2" -o /dev/null -w "media4 start: HTTP %{http_code}\n"
+    curl -s -X POST --cacert "$CA" -H "X-API-Key: $T2" "$S2/api/endpoints/3/docker/containers/$CN/stop" -o /dev/null
+    curl -s -X POST -H "X-API-Key: $T4" "$M4/api/endpoints/2/docker/containers/$CN/start" -o /dev/null -w "media4 start: HTTP %{http_code}\n"
     exit 1 ;;
 esac
 echo "Klaar. De media4-NPM staat gestopt, maar de stack en data staan er nog. Die archiveren we apart, na jouw akkoord."
