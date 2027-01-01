@@ -155,3 +155,38 @@ services:
       - homepage.href=http://media4.local:8787/
       - homepage.description=Boeken manager
       - com.centurylinklabs.watchtower.depends-on=gluetun
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:${RADARR_TAG}
+    container_name: radarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TIMEZONE}
+    volumes:
+      - ${DOCKER_DIR}/radarr/config:/config
+      - ${DOWNLOADS_DIR}:/downloads
+      - ${FILMS_DIR}:/movies
+      - ${INBOX_DIR}:/inbox
+    ports:
+      - "${RADARR_HOST_PORT_7878}:7878"
+    networks:
+      - deellan
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "3"
+        tag: "{{.Name}}"
+    labels:
+      - homepage.group=Media
+      - homepage.name=Radarr
+      - homepage.icon=radarr.png
+      - homepage.href=http://media4.local:${RADARR_HOST_PORT_7878}/
+      - homepage.description=Films manager
+
+networks:
+  deellan:
+    external: true
+    name: ${DOCKER_NETWORK}
