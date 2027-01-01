@@ -166,8 +166,7 @@ services:
     volumes:
       - ${DOCKER_DIR}/radarr/config:/config
       - ${DOWNLOADS_DIR}:/downloads
-      - ${FILMS_DIR}:/movies
-      - ${INBOX_DIR}:/inbox
+      - video:/video
     ports:
       - "${RADARR_HOST_PORT_7878}:7878"
     networks:
@@ -190,3 +189,10 @@ networks:
   deellan:
     external: true
     name: ${DOCKER_NETWORK}
+
+volumes:
+  video:
+    driver_opts:
+      type: nfs
+      o: "addr=${NFS_HOST},nfsvers=4,rw"
+      device: ":/volume2/video"
