@@ -1,0 +1,143 @@
+# media4: stack "inventree" (InvenTree, upstream-recept: PostgreSQL, Redis, gunicorn, django-q, Caddy)
+# media4: stack "inventree" (gemigreerd naar upstream-opzet: PostgreSQL, Redis, gunicorn, django-q, Caddy)
+  driver: json-file
+  options:
+    max-size: 1m
+    max-file: '3'
+    tag: '{{.Name}}'
+
+x-inventree-env: &inventree-env
+  TZ: ${TZ}
+  INVENTREE_SITE_URL: ${INVENTREE_SITE_URL}
+  INVENTREE_WEB_PORT: ${INVENTREE_WEB_PORT}
+  INVENTREE_DB_ENGINE: postgresql
+  INVENTREE_DB_NAME: ${INVENTREE_DB_NAME}
+  INVENTREE_DB_HOST: inventree-db
+  INVENTREE_DB_PORT: 5432
+  INVENTREE_DB_USER: ${INVENTREE_DB_USER}
+  INVENTREE_DB_PASSWORD: ${INVENTREE_DB_PASSWORD}
+  INVENTREE_CACHE_ENABLED: 'True'
+  INVENTREE_CACHE_HOST: inventree-cache
+  INVENTREE_CACHE_PORT: 6379
+  INVENTREE_LOG_LEVEL: WARNING
+  INVENTREE_PLUGINS_ENABLED: 'True'
+  INVENTREE_AUTO_UPDATE: 'True'
+  INVENTREE_ADMIN_USER: ${INVENTREE_ADMIN_USER}
+  INVENTREE_ADMIN_EMAIL: ${INVENTREE_ADMIN_EMAIL}
+  INVENTREE_ADMIN_PASSWORD: ${INVENTREE_ADMIN_PASSWORD}
+  INVENTREE_USE_X_FORWARDED_HOST: 'True'
+  INVENTREE_USE_X_FORWARDED_PORT: 'True'
+  INVENTREE_USE_X_FORWARDED_PROTO: 'True'
+  INVENTREE_GUNICORN_TIMEOUT: 90
+
+services:
+  inventree-db:
+    image: postgres:17
+    container_name: inventree-db
+    restart: unless-stopped
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdb
+      POSTGRES_USER: ${INVENTREE_DB_USER}
+      POSTGRES_PASSWORD: ${INVENTREE_DB_PASSWORD}
+      POSTGRES_DB: ${INVENTREE_DB_NAME}
+    volumes:
+      - ${DOCKER_DIR}/inventree/data:/var/lib/postgresql/data/
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    logging: *logging
+
+  inventree-cache:
+    image: redis:7-alpine
+    container_name: inventree-cache
+    restart: always
+    command: redis-server --save "" --appendonly no
+    volumes:
+      - ${DOCKER_DIR}/inventree/data/redis:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging: *logging
+
+  inventree-server:
+    image: inventree/inventree:${INVENTREE_TAG}
+    container_name: inventree-server
+    restart: unless-stopped
+    depends_on:
+      inventree-db:
+        condition: service_healthy
+      inventree-cache:
+        condition: service_healthy
+    environment:
+      <<: *inventree-env
+      INVENTREE_SERVER: http://inventree-server:${INVENTREE_WEB_PORT}
+    expose:
+      - ${INVENTREE_WEB_PORT}
+    volumes:
+      - ${DOCKER_DIR}/inventree/data:/home/inventree/data
+    healthcheck:
+      test: ['CMD-SHELL', 'invoke server-health --address "http://localhost:$${INVENTREE_WEB_PORT}"']
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: *logging
+
+  inventree-worker:
+    image: inventree/inventree:${INVENTREE_TAG}
+    container_name: inventree-worker
+    restart: unless-stopped
+    command: invoke worker
+    depends_on:
+      inventree-server:
+        condition: service_healthy
+    environment:
+      <<: *inventree-env
+    volumes:
+      - ${DOCKER_DIR}/inventree/data:/home/inventree/data
+    healthcheck:
+      test: ['CMD-SHELL', 'invoke worker-health']
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    logging: *logging
+
+  inventree-proxy:
+    image: caddy:alpine
+    container_name: inventree-proxy
+    restart: always
+    depends_on:
+      inventree-server:
+        condition: service_healthy
+      inventree-worker:
+        condition: service_healthy
+    environment:
+      INVENTREE_SITE_URL: ${INVENTREE_SITE_URL}
+      INVENTREE_WEB_PORT: ${INVENTREE_WEB_PORT}
+    ports:
+      - "${INVENTREE_HTTP_PORT}:${INVENTREE_HTTP_PORT}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DOCKER_DIR}/inventree/data/static:/var/www/static
+      - ${DOCKER_DIR}/inventree/data/media:/var/www/media
+      - ${DOCKER_DIR}/inventree/data:/var/log
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://127.0.0.1:9090/api/system/health/']
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    labels:
+      - homepage.group=Services
+      - homepage.name=InvenTree
+      - homepage.icon=inventree.png
+      - homepage.href=${INVENTREE_SITE_URL}/
+      - homepage.description=Voorraad
+    logging: *logging
