@@ -1,5 +1,5 @@
-# media4: stack "inventree" (InvenTree, upstream-recept: PostgreSQL, Redis, gunicorn, django-q, Caddy)
 # media4: stack "inventree" (gemigreerd naar upstream-opzet: PostgreSQL, Redis, gunicorn, django-q, Caddy)
+x-logging: &logging
   driver: json-file
   options:
     max-size: 1m
